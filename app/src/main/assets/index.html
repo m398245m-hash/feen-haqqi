@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فين حقي؟</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f3f5f9;color:#182033;margin:0;padding:18px}
+main{max-width:650px;margin:auto}h1{color:#155eef;margin:8px 0}p{color:#5b6475}
+.card{background:white;padding:16px;border-radius:16px;margin:14px 0;box-shadow:0 3px 14px #14213d12}
+input,textarea,button{width:100%;padding:12px;margin:6px 0;border:1px solid #d8deea;border-radius:10px;font-size:16px}
+button{background:#155eef;color:white;border:0;font-weight:bold}
+.item{border:1px solid #e4e8f0;border-radius:12px;padding:12px;margin:10px 0}
+small{color:#667085}.good{color:#087443}.soon{color:#b54708}.bad{color:#b42318}
+</style></head>
+<body><main>
+<h1>فين حقي؟</h1><p>احتفظ بمشترياتك وضماناتها في مكان واحد.</p>
+<section class="card"><h3>أضف مشترياتك</h3>
+<input id="name" placeholder="اسم المنتج">
+<label>تاريخ الشراء</label><input id="date" type="date">
+<label>مدة الضمان بالشهور</label><input id="months" type="number" min="0" placeholder="مثال: 12">
+<input id="price" type="number" min="0" placeholder="السعر (اختياري)">
+<textarea id="notes" placeholder="ملاحظات أو رقم الفاتورة (اختياري)"></textarea>
+<button onclick="add()">حفظ المنتج</button></section>
+<section class="card"><h3>مشترياتي</h3><div id="items"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let data=JSON.parse(localStorage.getItem('feen_items')||'[]');
+function endDate(d,m){let x=new Date(d+'T12:00:00');x.setMonth(x.getMonth()+Number(m||0));return x}
+function add(){let name=$('name').value.trim(),date=$('date').value,months=$('months').value;
+if(!name||!date||months===''){alert('اكتب اسم المنتج وتاريخ الشراء ومدة الضمان');return}
+data.unshift({id:Date.now(),name,date,months,price:$('price').value,notes:$('notes').value});
+localStorage.setItem('feen_items',JSON.stringify(data));['name','date','months','price','notes'].forEach(x=>$(x).value='');render()}
+function del(id){data=data.filter(x=>x.id!==id);localStorage.setItem('feen_items',JSON.stringify(data));render()}
+function render(){$('items').innerHTML=data.length?'':'<p>لسه مفيش مشتريات مضافة.</p>';
+data.forEach(x=>{let end=endDate(x.date,x.months),days=Math.ceil((end-new Date())/86400000),status=days<0?'انتهى الضمان':days<=30?'الضمان قرب ينتهي':'الضمان ساري',cls=days<0?'bad':days<=30?'soon':'good';
+let div=document.createElement('div');div.className='item';div.innerHTML='<b></b><br><small></small><p class="'+cls+'"></p><small></small><button>حذف</button>';
+div.querySelector('b').textContent=x.name;div.querySelectorAll('small')[0].textContent='تاريخ الشراء: '+x.date+' — انتهاء الضمان: '+end.toLocaleDateString('ar-EG');
+div.querySelector('p').textContent=status+(days>=0?' — متبقي '+days+' يوم':'');div.querySelectorAll('small')[1].textContent=(x.price?'السعر: '+x.price+' | ':'')+(x.notes||'');div.querySelector('button').onclick=()=>del(x.id);$('items').appendChild(div)})}
+render();
+</script></body></html>
