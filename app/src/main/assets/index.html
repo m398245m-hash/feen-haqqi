@@ -131,6 +131,15 @@ button:active{opacity:.8}
 <section class="card">
 <h2>📦 مشترياتي</h2>
 <input id="search" placeholder="ابحث عن منتج..." oninput="render()">
+
+<label>تصفية المنتجات حسب حالة الضمان</label>
+<select id="statusFilter" onchange="render()">
+<option value="all">كل المنتجات</option>
+<option value="active">الضمان ساري</option>
+<option value="near">الضمان قرب ينتهي (خلال 30 يومًا)</option>
+<option value="expired">الضمان منتهي</option>
+</select>
+
 <div id="items"></div>
 </section>
 
@@ -450,6 +459,7 @@ function importBackup(){
 
 function render(){
  let search=$('search').value.trim().toLowerCase();
+ let filter=$('statusFilter').value;
  let active=0;
  let upcoming=[];
  let totalSpent=0;
@@ -457,7 +467,14 @@ function render(){
  $('total').textContent=data.length;
  $('items').innerHTML='';
 
- data.forEach(x=>{
+ let sortedData=data.slice().sort((a,b)=>{
+  let da=getDays(a),db=getDays(b);
+  if(da<0)return db<0?db-da:1;
+  if(db<0)return -1;
+  return da-db;
+ });
+
+ sortedData.forEach(x=>{
   if(!x||!x.name||!x.date)return;
 
   let end=endDate(x.date,x.months);
@@ -469,6 +486,9 @@ function render(){
   if(days<=30)upcoming.push({item:x,days:days});
 
   if(!x.name.toLowerCase().includes(search))return;
+
+  let category=days<0?'expired':days<=30?'near':'active';
+  if(filter!=='all'&&filter!==category)return;
 
   let status=days<0?'انتهى الضمان':days<=30?'الضمان يقترب من الانتهاء':'الضمان ساري';
   let cls=days<0?'expired':days<=30?'warning':'status';
@@ -595,7 +615,7 @@ function render(){
  }
 
  if(!$('items').children.length){
-  $('items').innerHTML='<div class="empty">لا توجد منتجات هنا حتى الآن</div>';
+  $('items').innerHTML='<div class="empty">لا توجد منتجات تطابق البحث أو الفلتر.</div>';
  }
 }
 
