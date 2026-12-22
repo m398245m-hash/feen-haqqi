@@ -18,7 +18,7 @@ main{max-width:650px;margin:-23px auto 30px;padding:0 15px}
 h2{font-size:19px;margin:0 0 16px}
 input,textarea{width:100%;padding:14px;margin:7px 0 12px;border:1px solid #e0e6f0;border-radius:11px;font-size:15px;background:#fbfcff}
 label{font-size:13px;color:#64748b}
-button{width:100%;border:0;border-radius:12px;padding:14px;background:#1764db;color:white;font-size:16px;font-weight:bold;cursor:pointer}
+button{width:100%;border:0;border-radius:12px;padding:14px;background:#1764db;color:white;font-size:16px;font-weight:bold;cursor:pointer;margin-top:5px}
 button:active{opacity:.8}
 .test{background:#eaf2ff;color:#1758b8}
 .item{border:1px solid #e7ebf2;border-radius:14px;padding:15px;margin:12px 0}
@@ -29,6 +29,7 @@ button:active{opacity:.8}
 .expired{color:#c0392b}
 .delete{background:#fff0f0;color:#c0392b;margin-top:8px}
 .edit{background:#eaf2ff;color:#1758b8;margin-top:8px}
+.backup{background:#087443}
 .empty{text-align:center;color:#8994a6;padding:25px 5px}
 footer{text-align:center;color:#9aa4b4;font-size:12px;padding:20px}
 </style>
@@ -73,10 +74,20 @@ footer{text-align:center;color:#9aa4b4;font-size:12px;padding:20px}
 </section>
 
 <section class="card">
+<h2>💾 النسخ الاحتياطي</h2>
+<p style="color:#64748b;font-size:13px">أنشئ نسخة من مشترياتك واحتفظ بها لاستعادتها لاحقًا.</p>
+<textarea id="backupData" rows="5" placeholder="ستظهر النسخة الاحتياطية هنا..."></textarea>
+<button class="backup" onclick="exportBackup()">إنشاء نسخة احتياطية</button>
+<button class="test" onclick="copyBackup()">نسخ البيانات</button>
+<button class="test" onclick="importBackup()">استعادة نسخة احتياطية</button>
+</section>
+
+<section class="card">
 <h2>📦 مشترياتي</h2>
 <input id="search" placeholder="ابحث عن منتج..." oninput="render()">
 <div id="items"></div>
 </section>
+
 <footer>فين حقي؟ © 2026</footer>
 </main>
 
@@ -87,6 +98,7 @@ try{
  data=JSON.parse(localStorage.getItem('feen_items')||'[]');
  if(!Array.isArray(data))data=[];
 }catch(e){data=[];}
+
 let editingId=null;
 
 function save(){
@@ -130,7 +142,7 @@ function add(){
  };
 
  if(editingId){
-  if(window.AndroidApp) AndroidApp.cancelReminder(String(editingId));
+  if(window.AndroidApp)AndroidApp.cancelReminder(String(editingId));
   data=data.map(item=>item.id===editingId?x:item);
  }else{
   data.unshift(x);
@@ -165,6 +177,47 @@ function del(id){
  data=data.filter(x=>x.id!==id);
  save();
  render();
+}
+
+function exportBackup(){
+ $('backupData').value=JSON.stringify(data,null,2);
+ alert('تم إنشاء النسخة. اضغط نسخ البيانات واحتفظ بها في مكان آمن.');
+}
+
+function copyBackup(){
+ if(!$('backupData').value.trim()){
+  exportBackup();
+ }
+ $('backupData').focus();
+ $('backupData').select();
+ try{
+  let copied=document.execCommand('copy');
+  alert(copied?'تم نسخ البيانات. احتفظ بها في مكان آمن.':'حدد النص وانسخه يدويًا.');
+ }catch(e){
+  alert('حدد النص وانسخه يدويًا.');
+ }
+}
+
+function importBackup(){
+ try{
+  let backup=JSON.parse($('backupData').value);
+  if(!Array.isArray(backup))throw new Error();
+  if(!backup.every(x=>x&&x.id!==undefined&&typeof x.name==='string'&&typeof x.date==='string'&&x.months!==undefined))throw new Error();
+
+  if(!confirm('سيتم استبدال المشتريات الحالية بالنسخة الاحتياطية. هل تريد المتابعة؟'))return;
+
+  if(window.AndroidApp){
+   data.forEach(x=>AndroidApp.cancelReminder(String(x.id)));
+  }
+
+  data=backup;
+  save();
+  data.forEach(scheduleItem);
+  render();
+  alert('تمت استعادة المشتريات بنجاح.');
+ }catch(e){
+  alert('النسخة غير صحيحة. تأكد من النص المنسوخ.');
+ }
 }
 
 function render(){
