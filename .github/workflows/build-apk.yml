@@ -8,16 +8,15 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
-      - name: Extract project
+      - name: Verify warranty fields
         run: |
-          unzip -o feen_haqqi_android_source.zip -d project
-          cp -a project/. .
-          git checkout -- app/src/main/java/com/feenhaqqi/app/MainActivity.java
-          git checkout -- app/src/main/java/com/feenhaqqi/app/ReminderReceiver.java
-          git checkout -- app/src/main/assets/index.html
+          grep -q 'id="sellerPhone"' app/src/main/assets/index.html
+          grep -q 'id="claimStatus"' app/src/main/assets/index.html
+          echo "Warranty fields verified"
 
       - uses: actions/setup-java@v4
         with:
