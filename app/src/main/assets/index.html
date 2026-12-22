@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -18,7 +19,7 @@ main{max-width:650px;margin:-23px auto 30px;padding:0 15px}
 h2{font-size:19px;margin:0 0 16px}
 input,textarea,select{width:100%;padding:14px;margin:7px 0 12px;border:1px solid #e0e6f0;border-radius:11px;font-size:15px;background:#fbfcff}
 label{font-size:13px;color:#64748b}
-button{width:100%;border:0;border-radius:12px;padding:14px;background:#1764db;color:white;font-size:16px;font-weight:bold;cursor:pointer;margin-top:5px}
+button{width:100%;border:0;border-radius:12px;padding:14px;background:#1764db;color:white;font-size:15px;font-weight:bold;cursor:pointer;margin-top:5px}
 button:active{opacity:.8}
 .test{background:#eaf2ff;color:#1758b8}
 .item{border:1px solid #e7ebf2;border-radius:14px;padding:15px;margin:12px 0}
@@ -41,7 +42,8 @@ button:active{opacity:.8}
 .whatsapp{background:#e7f8ed;color:#128c4a}
 .claim{background:#f2f5fa;border-radius:12px;padding:12px;margin-top:12px}
 .claim strong{font-size:13px}
-footer{text-align:center;color:#9aa4b4;font-size:12px;padding:20px}
+.letter{background:#fff8e8;color:#8a5b08}
+.copyLetter{background:#eaf2ff;color:#1758b8}
 </style>
 </head>
 <body>
@@ -132,7 +134,7 @@ footer{text-align:center;color:#9aa4b4;font-size:12px;padding:20px}
 <div id="items"></div>
 </section>
 
-<footer>فين حقي؟ © 2026</footer>
+<footer style="text-align:center;color:#9aa4b4;font-size:12px;padding:20px">فين حقي؟ © 2026</footer>
 </main>
 
 <script>
@@ -313,6 +315,85 @@ function contactSeller(id,method){
  }
 }
 
+function makeClaimLetter(x){
+ let end=endDate(x.date,x.months);
+ let endText=end.toLocaleDateString('ar-EG');
+
+ return `السادة / ${x.sellerPhone ? 'البائع صاحب رقم '+x.sellerPhone : 'خدمة العملاء'} المحترمين
+
+الموضوع: مطالبة بتنفيذ ضمان منتج
+
+تحية طيبة وبعد،
+
+أفيدكم بأنني قمت بشراء المنتج التالي:
+
+اسم المنتج: ${x.name}
+تاريخ الشراء: ${x.date}
+مدة الضمان: ${x.months} شهر
+تاريخ انتهاء الضمان: ${endText}
+حالة المطالبة الحالية: ${x.claimStatus||'لم أتواصل مع البائع'}
+
+أرجو من سيادتكم فحص المنتج واتخاذ الإجراء اللازم وفقًا لشروط الضمان، سواء بالإصلاح أو الاستبدال، أو الحل المناسب وفقًا للقانون وشروط البيع.
+
+أرجو الرد على طلبي وتوضيح الإجراءات المطلوبة في أقرب وقت ممكن.
+
+${x.notes ? 'ملاحظات إضافية: '+x.notes+'\n\n' : ''}
+وتفضلوا بقبول فائق الاحترام.
+
+مقدم الطلب: ....................
+رقم التواصل: ....................
+التاريخ: ${new Date().toLocaleDateString('ar-EG')}`;
+}
+
+function copyClaimLetter(id){
+ let x=data.find(item=>item.id===id);
+ if(!x)return;
+
+ let letter=makeClaimLetter(x);
+ let area=document.createElement('textarea');
+ area.value=letter;
+ area.style.position='fixed';
+ area.style.opacity='0';
+ document.body.appendChild(area);
+ area.select();
+
+ try{
+  let copied=document.execCommand('copy');
+  if(copied){
+   alert('تم نسخ خطاب المطالبة. يمكنك لصقه وإرساله أو طباعته.');
+  }else{
+   alert('تعذر النسخ تلقائيًا. حاول مرة أخرى.');
+  }
+ }catch(e){
+  alert('تعذر نسخ الخطاب.');
+ }
+
+ area.remove();
+}
+
+function sendClaimLetter(id){
+ let x=data.find(item=>item.id===id);
+ if(!x)return;
+
+ if(!x.sellerPhone){
+  alert('أضف رقم هاتف البائع أولاً من تعديل المنتج.');
+  return;
+ }
+
+ let phone=x.sellerPhone.replace(/[^\d+]/g,'');
+ if(phone.startsWith('+'))phone=phone.substring(1);
+ if(phone.startsWith('00'))phone=phone.substring(2);
+ if(phone.startsWith('0'))phone='20'+phone.substring(1);
+
+ if(phone.length<10){
+  alert('رقم هاتف البائع غير صحيح. راجع الرقم من تعديل المنتج.');
+  return;
+ }
+
+ let message=encodeURIComponent(makeClaimLetter(x));
+ window.location.href='https://wa.me/'+phone+'?text='+message;
+}
+
 function exportBackup(){
  try{
   $('backupData').value=JSON.stringify(data,null,2);
@@ -450,6 +531,24 @@ function render(){
    missing.textContent='لم يتم تسجيل رقم هاتف البائع.';
    claim.appendChild(missing);
   }
+
+  let letterTitle=document.createElement('p');
+  letterTitle.textContent='📄 خطاب مطالبة رسمي بالضمان';
+  letterTitle.style.fontWeight='bold';
+  letterTitle.style.color='#8a5b08';
+  claim.appendChild(letterTitle);
+
+  let copy=document.createElement('button');
+  copy.className='copyLetter';
+  copy.textContent='نسخ خطاب المطالبة';
+  copy.onclick=()=>copyClaimLetter(x.id);
+  claim.appendChild(copy);
+
+  let send=document.createElement('button');
+  send.className='letter';
+  send.textContent='إرسال الخطاب عبر واتساب';
+  send.onclick=()=>sendClaimLetter(x.id);
+  claim.appendChild(send);
 
   div.appendChild(claim);
 
