@@ -8,26 +8,30 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
+      - name: Extract project
+        run: |
+          unzip -o feen_haqqi_android_source.zip -d project
+          cp -a project/. .
+          git checkout -- app/src/main/java/com/feenhaqqi/app/MainActivity.java
+          git checkout -- app/src/main/java/com/feenhaqqi/app/ReminderReceiver.java
+          git checkout -- app/src/main/assets/index.html
+
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
       - name: Build APK
         run: gradle assembleDebug
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: feen-haqqi-apk
           path: app/build/outputs/apk/debug/app-debug.apk
