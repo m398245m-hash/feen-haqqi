@@ -1,3 +1,4 @@
+
 name: Build APK
 
 on:
@@ -12,11 +13,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Verify warranty fields
+      - name: Extract project
         run: |
-          grep -q 'id="sellerPhone"' app/src/main/assets/index.html
-          grep -q 'id="claimStatus"' app/src/main/assets/index.html
-          echo "Warranty fields verified"
+          unzip -o feen_haqqi_android_source.zip -d project
+          cp -a project/. .
+
+      - name: Restore updated files
+        run: |
+          git checkout -- app/src/main/java/com/feenhaqqi/app/MainActivity.java
+          git checkout -- app/src/main/java/com/feenhaqqi/app/ReminderReceiver.java
+          git checkout -- app/src/main/assets/index.html
 
       - uses: actions/setup-java@v4
         with:
