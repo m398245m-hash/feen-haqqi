@@ -49,8 +49,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void scheduleReminder(String id, String name, long expiryMillis) {
-            schedule(id, name,
-                expiryMillis - 30L * 24 * 60 * 60 * 1000, 30);
+            schedule(id, name, System.currentTimeMillis() + 60L * 1000, 30);
             schedule(id, name,
                 expiryMillis - 7L * 24 * 60 * 60 * 1000, 7);
         }
