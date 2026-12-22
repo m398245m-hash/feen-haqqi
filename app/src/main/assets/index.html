@@ -16,7 +16,7 @@ main{max-width:650px;margin:-23px auto 30px;padding:0 15px}
 .stat strong{display:block;font-size:25px;color:#1760cf;margin-top:8px;overflow-wrap:anywhere}
 .total-card{grid-column:1/-1}
 h2{font-size:19px;margin:0 0 16px}
-input,textarea{width:100%;padding:14px;margin:7px 0 12px;border:1px solid #e0e6f0;border-radius:11px;font-size:15px;background:#fbfcff}
+input,textarea,select{width:100%;padding:14px;margin:7px 0 12px;border:1px solid #e0e6f0;border-radius:11px;font-size:15px;background:#fbfcff}
 label{font-size:13px;color:#64748b}
 button{width:100%;border:0;border-radius:12px;padding:14px;background:#1764db;color:white;font-size:16px;font-weight:bold;cursor:pointer;margin-top:5px}
 button:active{opacity:.8}
@@ -37,6 +37,10 @@ button:active{opacity:.8}
 .upcomingItem small{color:#8b6b2d}
 .expiredBox{border-color:#f0caca;background:#fff5f5}
 .expiredBox small{color:#b33}
+.contact{background:#e8f7ed;color:#087443}
+.whatsapp{background:#e7f8ed;color:#128c4a}
+.claim{background:#f2f5fa;border-radius:12px;padding:12px;margin-top:12px}
+.claim strong{font-size:13px}
 footer{text-align:center;color:#9aa4b4;font-size:12px;padding:20px}
 </style>
 </head>
@@ -54,12 +58,10 @@ footer{text-align:center;color:#9aa4b4;font-size:12px;padding:20px}
 <small>إجمالي المنتجات</small>
 <strong id="total">0</strong>
 </div>
-
 <div class="card stat">
 <small>ضمانات سارية</small>
 <strong id="active">0</strong>
 </div>
-
 <div class="card stat total-card">
 <small>💰 إجمالي قيمة مشترياتك</small>
 <strong id="totalSpent">0 جنيه</strong>
@@ -93,6 +95,18 @@ footer{text-align:center;color:#9aa4b4;font-size:12px;padding:20px}
 <label>السعر (اختياري)</label>
 <input id="price" type="number" min="0" placeholder="السعر">
 
+<label>رقم هاتف البائع (اختياري)</label>
+<input id="sellerPhone" type="tel" placeholder="مثال: 01012345678">
+
+<label>حالة المطالبة بالضمان</label>
+<select id="claimStatus">
+<option value="لم أتواصل مع البائع">لم أتواصل مع البائع</option>
+<option value="تم التواصل مع البائع">تم التواصل مع البائع</option>
+<option value="تم الإصلاح">تم الإصلاح</option>
+<option value="تم الاستبدال">تم الاستبدال</option>
+<option value="رفض البائع">رفض البائع</option>
+</select>
+
 <label>ملاحظات (اختياري)</label>
 <textarea id="notes" rows="2" placeholder="رقم الفاتورة أو ملاحظات"></textarea>
 
@@ -105,7 +119,7 @@ footer{text-align:center;color:#9aa4b4;font-size:12px;padding:20px}
 
 <section class="card">
 <h2>💾 النسخ الاحتياطي</h2>
-<p style="color:#64748b;font-size:13px">احفظ مشترياتك وصور الفواتير لاستعادتها لاحقًا.</p>
+<p style="color:#64748b;font-size:13px">احفظ مشترياتك وصور الفواتير وبيانات المطالبات.</p>
 <textarea id="backupData" rows="5" placeholder="ستظهر النسخة الاحتياطية هنا..."></textarea>
 <button class="backup" onclick="exportBackup()">إنشاء نسخة احتياطية</button>
 <button class="test" onclick="copyBackup()">نسخ البيانات</button>
@@ -163,14 +177,11 @@ function compressImage(file){
    reject(new Error('الملف ليس صورة'));
    return;
   }
-
   let reader=new FileReader();
   reader.onerror=()=>reject(new Error('تعذر قراءة الصورة'));
-
   reader.onload=()=>{
    let img=new Image();
    img.onerror=()=>reject(new Error('تعذر فتح الصورة'));
-
    img.onload=()=>{
     let max=1000;
     let scale=Math.min(1,max/Math.max(img.width,img.height));
@@ -181,10 +192,8 @@ function compressImage(file){
     ctx.drawImage(img,0,0,canvas.width,canvas.height);
     resolve(canvas.toDataURL('image/jpeg',0.65));
    };
-
    img.src=reader.result;
   };
-
   reader.readAsDataURL(file);
  });
 }
@@ -217,6 +226,8 @@ async function add(){
   date:date,
   months:months,
   price:$('price').value,
+  sellerPhone:$('sellerPhone').value.trim(),
+  claimStatus:$('claimStatus').value,
   notes:$('notes').value,
   image:image||null
  };
@@ -242,8 +253,11 @@ async function add(){
  editingId=null;
  editingImage=null;
  $('saveBtn').textContent='حفظ المنتج';
- ['name','date','months','price','notes','receipt'].forEach(id=>$(id).value='');
+
+ ['name','date','months','price','sellerPhone','notes','receipt'].forEach(id=>$(id).value='');
+ $('claimStatus').value='لم أتواصل مع البائع';
  $('imageInfo').textContent='يمكنك اختيار صورة من هاتفك.';
+
  render();
  alert('تم حفظ المنتج بنجاح');
 }
@@ -258,6 +272,8 @@ function edit(id){
  $('date').value=x.date;
  $('months').value=x.months;
  $('price').value=x.price||'';
+ $('sellerPhone').value=x.sellerPhone||'';
+ $('claimStatus').value=x.claimStatus||'لم أتواصل مع البائع';
  $('notes').value=x.notes||'';
  $('receipt').value='';
  $('imageInfo').textContent=editingImage?'توجد صورة محفوظة. اختر صورة جديدة لاستبدالها.':'لا توجد صورة محفوظة.';
@@ -273,6 +289,30 @@ function del(id){
  render();
 }
 
+function contactSeller(id,method){
+ let x=data.find(item=>item.id===id);
+ if(!x||!x.sellerPhone){
+  alert('أضف رقم هاتف البائع أولاً من تعديل المنتج.');
+  return;
+ }
+
+ let phone=x.sellerPhone.replace(/[^\d+]/g,'');
+ if(phone.startsWith('+'))phone=phone.substring(1);
+ if(phone.startsWith('00'))phone=phone.substring(2);
+ if(phone.startsWith('0'))phone='20'+phone.substring(1);
+
+ if(phone.length<10){
+  alert('رقم الهاتف غير صحيح. راجع الرقم من تعديل المنتج.');
+  return;
+ }
+
+ if(method==='call'){
+  window.location.href='tel:+'+phone;
+ }else{
+  window.location.href='https://wa.me/'+phone;
+ }
+}
+
 function exportBackup(){
  try{
   $('backupData').value=JSON.stringify(data,null,2);
@@ -286,7 +326,6 @@ function copyBackup(){
  if(!$('backupData').value.trim())exportBackup();
  $('backupData').focus();
  $('backupData').select();
-
  try{
   let copied=document.execCommand('copy');
   alert(copied?'تم نسخ البيانات. احتفظ بها في مكان آمن.':'حدد النص وانسخه يدويًا.');
@@ -379,9 +418,44 @@ function render(){
    div.appendChild(img);
   }
 
+  let claim=document.createElement('div');
+  claim.className='claim';
+
+  let claimTitle=document.createElement('strong');
+  claimTitle.textContent='🛡️ مطالبة الضمان';
+
+  let claimInfo=document.createElement('p');
+  claimInfo.textContent='حالة المطالبة: '+(x.claimStatus||'لم أتواصل مع البائع');
+
+  claim.append(claimTitle,claimInfo);
+
+  if(x.sellerPhone){
+   let phone=document.createElement('p');
+   phone.textContent='رقم البائع: '+x.sellerPhone;
+   claim.appendChild(phone);
+
+   let call=document.createElement('button');
+   call.className='contact';
+   call.textContent='📞 اتصال بالبائع';
+   call.onclick=()=>contactSeller(x.id,'call');
+
+   let wa=document.createElement('button');
+   wa.className='whatsapp';
+   wa.textContent='واتساب البائع';
+   wa.onclick=()=>contactSeller(x.id,'whatsapp');
+
+   claim.append(call,wa);
+  }else{
+   let missing=document.createElement('p');
+   missing.textContent='لم يتم تسجيل رقم هاتف البائع.';
+   claim.appendChild(missing);
+  }
+
+  div.appendChild(claim);
+
   let e=document.createElement('button');
   e.className='edit';
-  e.textContent='تعديل المنتج';
+  e.textContent='تعديل المنتج وبيانات المطالبة';
   e.onclick=()=>edit(x.id);
 
   let b=document.createElement('button');
@@ -394,7 +468,6 @@ function render(){
  });
 
  $('active').textContent=active;
-
  $('totalSpent').textContent=
   new Intl.NumberFormat('ar-EG').format(totalSpent)+' جنيه';
 
