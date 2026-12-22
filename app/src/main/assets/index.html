@@ -675,4 +675,44 @@ function render(){
   send.className='letter';
   send.textContent='إرسال الخطاب عبر واتساب';
   send.onclick=()=>sendClaimLetter(x.id);
-  cla
+  claim.appendChild(send);
+
+div.appendChild(claim);
+$('items').appendChild(div);
+
+});
+
+$('active').textContent=active;
+$('totalSpent').textContent=totalSpent.toLocaleString('ar-EG')+' جنيه';
+
+let box=$('upcoming');
+box.innerHTML='';
+
+if(upcoming.length===0){
+ box.innerHTML='<div class="empty">لا توجد ضمانات قريبة أو منتهية حاليًا.</div>';
+}else{
+ upcoming.sort((a,b)=>a.days-b.days);
+
+ upcoming.forEach(function(entry){
+  let row=document.createElement('div');
+  row.className='upcomingItem'+(entry.days<0?' expiredBox':'');
+
+  let title=document.createElement('strong');
+  title.textContent=entry.item.name;
+
+  let info=document.createElement('small');
+  info.textContent=entry.days<0
+   ?'انتهى الضمان'
+   :'متبقي '+entry.days+' يوم على انتهاء الضمان';
+
+  row.append(title,info);
+  box.appendChild(row);
+ });
+}
+
+}
+
+render();
+</script>
+</body>
+</html>
