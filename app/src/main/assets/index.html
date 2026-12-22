@@ -1,61 +1,95 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>فين حقي؟</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#f3f5f9;color:#182033;margin:0;padding:18px}
-main{max-width:650px;margin:auto}
-h1{color:#155eef;margin:8px 0}
-p{color:#5b6475}
-.card{background:white;padding:16px;border-radius:16px;margin:14px 0;box-shadow:0 3px 14px #14213d12}
-input,textarea,button{width:100%;padding:12px;margin:6px 0;border:1px solid #d8deea;border-radius:10px;font-size:16px}
-button{background:#155eef;color:white;border:0;font-weight:bold}
-.test{background:#087443}
-.item{border:1px solid #e4e8f0;border-radius:12px;padding:12px;margin:10px 0}
-small{color:#667085}.good{color:#087443}.soon{color:#b54708}.bad{color:#b42318}
+body{margin:0;background:#f4f6fb;color:#17233c;font-family:Arial,sans-serif}
+header{background:linear-gradient(135deg,#123b83,#2674e8);color:white;padding:30px 20px 45px;border-radius:0 0 28px 28px}
+header h1{margin:0 0 8px;font-size:28px}
+header p{margin:0;color:#dce9ff}
+main{max-width:650px;margin:-23px auto 30px;padding:0 15px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:white;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 5px 20px #182b4a0c}
+.stat strong{display:block;font-size:27px;color:#1760cf;margin-top:8px}
+h2{font-size:19px;margin:0 0 16px}
+input,textarea{width:100%;padding:14px;margin:7px 0 12px;border:1px solid #e0e6f0;border-radius:11px;font-size:15px;background:#fbfcff}
+label{font-size:13px;color:#64748b}
+button{width:100%;border:0;border-radius:12px;padding:14px;background:#1764db;color:white;font-size:16px;font-weight:bold;cursor:pointer}
+button:active{opacity:.8}
+.test{background:#eaf2ff;color:#1758b8}
+.item{border:1px solid #e7ebf2;border-radius:14px;padding:15px;margin:12px 0}
+.item h3{margin:0 0 10px}
+.item p{font-size:13px;color:#64748b;line-height:1.7}
+.status{font-weight:bold;color:#087443}
+.warning{color:#b7791f}
+.expired{color:#c0392b}
+.delete{background:#fff0f0;color:#c0392b;margin-top:8px}
+.empty{text-align:center;color:#8994a6;padding:25px 5px}
+footer{text-align:center;color:#9aa4b4;font-size:12px;padding:20px}
 </style>
 </head>
 <body>
-<main>
+<header>
 <h1>فين حقي؟</h1>
-<p>احتفظ بمشترياتك وضماناتها في مكان واحد.</p>
+<p>كل مشترياتك وضماناتها في مكان واحد</p>
+</header>
+
+<main>
+<div class="stats">
+<div class="card stat">
+<small>إجمالي المنتجات</small>
+<strong id="total">0</strong>
+</div>
+<div class="card stat">
+<small>ضمانات سارية</small>
+<strong id="active">0</strong>
+</div>
+</div>
 
 <section class="card">
-<h3>اختبار التنبيهات</h3>
+<h2>🔔 اختبار الإشعارات</h2>
+<p style="color:#64748b;font-size:13px">تأكد أن تذكيراتك تعمل بشكل صحيح.</p>
 <button class="test" onclick="testNotification()">إرسال إشعار تجريبي</button>
 </section>
 
 <section class="card">
-<h3>أضف مشترياتك</h3>
-<input id="name" placeholder="اسم المنتج">
+<h2>＋ أضف منتجًا جديدًا</h2>
+<label>اسم المنتج</label>
+<input id="name" placeholder="مثال: هاتف سامسونج">
 <label>تاريخ الشراء</label>
 <input id="date" type="date">
 <label>مدة الضمان بالشهور</label>
 <input id="months" type="number" min="0" placeholder="مثال: 12">
-<input id="price" type="number" min="0" placeholder="السعر (اختياري)">
-<textarea id="notes" placeholder="ملاحظات أو رقم الفاتورة (اختياري)"></textarea>
+<label>السعر (اختياري)</label>
+<input id="price" type="number" min="0" placeholder="السعر">
+<label>ملاحظات (اختياري)</label>
+<textarea id="notes" rows="2" placeholder="رقم الفاتورة أو ملاحظات"></textarea>
 <button onclick="add()">حفظ المنتج</button>
 </section>
 
 <section class="card">
-<h3>مشترياتي</h3>
+<h2>📦 مشترياتي</h2>
+<input id="search" placeholder="ابحث عن منتج..." oninput="render()">
 <div id="items"></div>
 </section>
+<footer>فين حقي؟ © 2026</footer>
 </main>
 
 <script>
 const $=id=>document.getElementById(id);
 let data=JSON.parse(localStorage.getItem('feen_items')||'[]');
 
+function save(){
+ localStorage.setItem('feen_items',JSON.stringify(data));
+}
+
 function testNotification(){
- if(window.AndroidApp){
-  AndroidApp.testNotification();
- }else{
-  alert('خدمة الإشعارات غير متاحة');
- }
+ if(window.AndroidApp) AndroidApp.testNotification();
+ else alert('الإشعارات غير متاحة');
 }
 
 function endDate(d,m){
@@ -64,55 +98,78 @@ function endDate(d,m){
  return x;
 }
 
-function add(){
- let name=$('name').value.trim();
- let date=$('date').value;
- let months=$('months').value;
- if(!name||!date||months===''){
-  alert('اكتب اسم المنتج وتاريخ الشراء ومدة الضمان');
-  return;
- }
- const item={id:Date.now(),name,date,months,price:$('price').value,notes:$('notes').value};
- data.unshift(item);
- scheduleItem(item);
- localStorage.setItem('feen_items',JSON.stringify(data));
- ['name','date','months','price','notes'].forEach(x=>$(x).value='');
- render();
-}
-
-function del(id){
- if(window.AndroidApp)AndroidApp.cancelReminder(String(id));
- data=data.filter(x=>x.id!==id);
- localStorage.setItem('feen_items',JSON.stringify(data));
- render();
-}
-
 function scheduleItem(x){
  if(!window.AndroidApp)return;
  let end=endDate(x.date,x.months);
  AndroidApp.scheduleReminder(String(x.id),x.name,end.getTime());
 }
 
+function add(){
+ let name=$('name').value.trim();
+ let date=$('date').value;
+ let months=$('months').value;
+ if(!name||!date||months===''||Number(months)<0){
+  alert('من فضلك أكمل البيانات المطلوبة');
+  return;
+ }
+ let x={
+  id:Date.now(),name,date,months,
+  price:$('price').value,
+  notes:$('notes').value
+ };
+ data.unshift(x);
+ save();
+ scheduleItem(x);
+ ['name','date','months','price','notes'].forEach(id=>$(id).value='');
+ render();
+ alert('تم حفظ المنتج بنجاح');
+}
+
+function del(id){
+ if(!confirm('هل تريد حذف المنتج؟'))return;
+ if(window.AndroidApp)AndroidApp.cancelReminder(String(id));
+ data=data.filter(x=>x.id!==id);
+ save();
+ render();
+}
+
 function render(){
- $('items').innerHTML=data.length?'':'<p>لسه مفيش مشتريات مضافة.</p>';
+ let search=$('search').value.trim().toLowerCase();
+ let active=0;
+ $('total').textContent=data.length;
+ $('items').innerHTML='';
  data.forEach(x=>{
   let end=endDate(x.date,x.months);
   let days=Math.ceil((end-new Date())/86400000);
-  let status=days<0?'انتهى الضمان':days<=30?'الضمان قرب ينتهي':'الضمان ساري';
-  let cls=days<0?'bad':days<=30?'soon':'good';
+  if(days>=0)active++;
+  if(!x.name.toLowerCase().includes(search))return;
+
+  let status=days<0?'انتهى الضمان':days<=30?'الضمان يقترب من الانتهاء':'الضمان ساري';
+  let cls=days<0?'expired':days<=30?'warning':'status';
   let div=document.createElement('div');
   div.className='item';
-  div.innerHTML='<b></b><br><small></small><p class="'+cls+'"></p><small></small><button>حذف</button>';
-  div.querySelector('b').textContent=x.name;
-  div.querySelectorAll('small')[0].textContent='تاريخ الشراء: '+x.date+' — انتهاء الضمان: '+end.toLocaleDateString('ar-EG');
-  div.querySelector('p').textContent=status+(days>=0?' — متبقي '+days+' يوم':'');
-  div.querySelectorAll('small')[1].textContent=(x.price?'السعر: '+x.price+' | ':'')+(x.notes||'');
-  div.querySelector('button').onclick=()=>del(x.id);
+  let h=document.createElement('h3');
+  h.textContent='📦 '+x.name;
+  let p=document.createElement('p');
+  p.textContent='تاريخ الشراء: '+x.date+
+  '\nانتهاء الضمان: '+end.toLocaleDateString('ar-EG');
+  let s=document.createElement('p');
+  s.className=cls;
+  s.textContent=status+(days>=0?' — متبقي '+days+' يوم':'');
+  let extra=document.createElement('p');
+  extra.textContent=(x.price?'السعر: '+x.price+' | ':'')+(x.notes||'');
+  let b=document.createElement('button');
+  b.className='delete';
+  b.textContent='حذف المنتج';
+  b.onclick=()=>del(x.id);
+  div.append(h,p,s,extra,b);
   $('items').appendChild(div);
  });
+ $('active').textContent=active;
+ if(!$('items').children.length){
+  $('items').innerHTML='<div class="empty">لا توجد منتجات هنا حتى الآن</div>';
+ }
 }
-
-data.forEach(scheduleItem);
 render();
 </script>
 </body>
