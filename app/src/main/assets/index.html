@@ -10,11 +10,10 @@
 body{margin:0;background:#f4f6fb;color:#17233c;font-family:Arial,sans-serif}
 header{background:linear-gradient(135deg,#123b83,#2674e8);color:white;padding:30px 20px 45px;border-radius:0 0 28px 28px}
 header h1{margin:0 0 8px;font-size:28px}
-header p{margin:0;color:#dce9ff}
 main{max-width:650px;margin:-23px auto 30px;padding:0 15px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .card{background:white;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 5px 20px #182b4a0c}
-.stat strong{display:block;font-size:25px;color:#1760cf;margin-top:8px;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat strong{display:block;font-size:25px;color:#1760cf;margin-top:8px}
 .total-card{grid-column:1/-1}
 h2{font-size:19px;margin:0 0 16px}
 input,textarea,select{width:100%;padding:14px;margin:7px 0 12px;border:1px solid #e0e6f0;border-radius:11px;font-size:15px;background:#fbfcff}
@@ -44,30 +43,23 @@ button:active{opacity:.8}
 .claim strong{font-size:13px}
 .letter{background:#fff8e8;color:#8a5b08}
 .copyLetter{background:#eaf2ff;color:#1758b8}
+.rating{direction:rtl;display:flex;gap:5px;margin:7px 0 14px}
+.rating button{width:auto;flex:0 0 auto;background:#f1f3f7;color:#a0a7b4;padding:8px 11px;font-size:23px;margin:0}
+.rating button.selected{background:#fff4d6;color:#e5a000}
+.ratingView{color:#d99500;font-size:17px;letter-spacing:2px}
+.experience{background:#f7f9fd;border-radius:10px;padding:10px;margin-top:10px}
 </style>
 </head>
 <body>
-
 <header>
 <h1>فين حقي؟</h1>
 <p>كل مشترياتك وضماناتها في مكان واحد</p>
 </header>
-
 <main>
-
 <div class="stats">
-<div class="card stat">
-<small>إجمالي المنتجات</small>
-<strong id="total">0</strong>
-</div>
-<div class="card stat">
-<small>ضمانات سارية</small>
-<strong id="active">0</strong>
-</div>
-<div class="card stat total-card">
-<small>💰 إجمالي قيمة مشترياتك</small>
-<strong id="totalSpent">0 جنيه</strong>
-</div>
+<div class="card stat"><small>إجمالي المنتجات</small><strong id="total">0</strong></div>
+<div class="card stat"><small>ضمانات سارية</small><strong id="active">0</strong></div>
+<div class="card stat total-card"><small>💰 إجمالي قيمة مشترياتك</small><strong id="totalSpent">0 جنيه</strong></div>
 </div>
 
 <section class="card">
@@ -84,19 +76,14 @@ button:active{opacity:.8}
 
 <section class="card">
 <h2>＋ أضف منتجًا جديدًا</h2>
-
 <label>اسم المنتج</label>
 <input id="name" placeholder="مثال: هاتف سامسونج">
-
 <label>تاريخ الشراء</label>
 <input id="date" type="date">
-
 <label>مدة الضمان بالشهور</label>
 <input id="months" type="number" min="0" placeholder="مثال: 12">
-
 <label>السعر (اختياري)</label>
 <input id="price" type="number" min="0" placeholder="السعر">
-
 <label>رقم هاتف البائع (اختياري)</label>
 <input id="sellerPhone" type="tel" placeholder="مثال: 01012345678">
 
@@ -109,19 +96,39 @@ button:active{opacity:.8}
 <option value="رفض البائع">رفض البائع</option>
 </select>
 
+<label>⭐ تقييم المنتج</label>
+<div class="rating" id="productRating">
+<button type="button" onclick="setRating('productRating',1)">★</button>
+<button type="button" onclick="setRating('productRating',2)">★</button>
+<button type="button" onclick="setRating('productRating',3)">★</button>
+<button type="button" onclick="setRating('productRating',4)">★</button>
+<button type="button" onclick="setRating('productRating',5)">★</button>
+</div>
+
+<label>⭐ تقييم البائع</label>
+<div class="rating" id="sellerRating">
+<button type="button" onclick="setRating('sellerRating',1)">★</button>
+<button type="button" onclick="setRating('sellerRating',2)">★</button>
+<button type="button" onclick="setRating('sellerRating',3)">★</button>
+<button type="button" onclick="setRating('sellerRating',4)">★</button>
+<button type="button" onclick="setRating('sellerRating',5)">★</button>
+</div>
+
+<label>📝 تجربتك مع المنتج والبائع</label>
+<textarea id="experience" rows="3" placeholder="اكتب تجربتك وهل تنصح بشراء المنتج من هذا البائع..."></textarea>
+
 <label>ملاحظات (اختياري)</label>
-<textarea id="notes" rows="2" placeholder="رقم الفاتورة أو ملاحظات"></textarea>
+<textarea id="notes" rows="2" placeholder="رقم الفاتورة أو ملاحظات الضمان"></textarea>
 
 <label>📷 صورة الفاتورة أو الضمان (اختياري)</label>
 <input id="receipt" type="file" accept="image/*">
 <p id="imageInfo" style="font-size:12px;color:#64748b">يمكنك اختيار صورة من هاتفك.</p>
-
 <button id="saveBtn" onclick="add()">حفظ المنتج</button>
 </section>
 
 <section class="card">
 <h2>💾 النسخ الاحتياطي</h2>
-<p style="color:#64748b;font-size:13px">احفظ مشترياتك وصور الفواتير وبيانات المطالبات.</p>
+<p style="color:#64748b;font-size:13px">احفظ مشترياتك وصور الفواتير والتقييمات وبيانات المطالبات.</p>
 <textarea id="backupData" rows="5" placeholder="ستظهر النسخة الاحتياطية هنا..."></textarea>
 <button class="backup" onclick="exportBackup()">إنشاء نسخة احتياطية</button>
 <button class="test" onclick="copyBackup()">نسخ البيانات</button>
@@ -131,7 +138,6 @@ button:active{opacity:.8}
 <section class="card">
 <h2>📦 مشترياتي</h2>
 <input id="search" placeholder="ابحث عن منتج..." oninput="render()">
-
 <label>تصفية المنتجات حسب حالة الضمان</label>
 <select id="statusFilter" onchange="render()">
 <option value="all">كل المنتجات</option>
@@ -139,10 +145,8 @@ button:active{opacity:.8}
 <option value="near">الضمان قرب ينتهي (خلال 30 يومًا)</option>
 <option value="expired">الضمان منتهي</option>
 </select>
-
 <div id="items"></div>
 </section>
-
 <footer style="text-align:center;color:#9aa4b4;font-size:12px;padding:20px">فين حقي؟ © 2026</footer>
 </main>
 
@@ -151,6 +155,8 @@ const $=id=>document.getElementById(id);
 let data=[];
 let editingId=null;
 let editingImage=null;
+let selectedProductRating=0;
+let selectedSellerRating=0;
 
 try{
  data=JSON.parse(localStorage.getItem('feen_items')||'[]');
@@ -161,8 +167,22 @@ function save(){
  localStorage.setItem('feen_items',JSON.stringify(data));
 }
 
+function setRating(type,value){
+ if(type==='productRating')selectedProductRating=value;
+ else selectedSellerRating=value;
+ $(type).querySelectorAll('button').forEach((b,i)=>{
+  b.classList.toggle('selected',i<value);
+ });
+}
+
+function showRating(type,value){
+ $(type).querySelectorAll('button').forEach((b,i)=>{
+  b.classList.toggle('selected',i<value);
+ });
+}
+
 function testNotification(){
- if(window.AndroidApp) AndroidApp.testNotification();
+ if(window.AndroidApp)AndroidApp.testNotification();
  else alert('الإشعارات غير متاحة');
 }
 
@@ -185,8 +205,7 @@ function scheduleItem(x){
 function compressImage(file){
  return new Promise((resolve,reject)=>{
   if(!file.type.startsWith('image/')){
-   reject(new Error('الملف ليس صورة'));
-   return;
+   reject(new Error('الملف ليس صورة'));return;
   }
   let reader=new FileReader();
   reader.onerror=()=>reject(new Error('تعذر قراءة الصورة'));
@@ -213,25 +232,20 @@ async function add(){
  let name=$('name').value.trim();
  let date=$('date').value;
  let months=$('months').value;
-
  if(!name||!date||months===''||Number(months)<0){
-  alert('من فضلك أكمل البيانات المطلوبة');
-  return;
+  alert('من فضلك أكمل البيانات المطلوبة');return;
  }
 
  let image=editingImage;
  let file=$('receipt').files[0];
-
  if(file){
-  try{
-   image=await compressImage(file);
-  }catch(e){
-   alert('تعذر تجهيز الصورة. اختر صورة أخرى.');
-   return;
-  }
+  try{image=await compressImage(file);}
+  catch(e){alert('تعذر تجهيز الصورة. اختر صورة أخرى.');return;}
  }
 
+ let old=data.find(item=>item.id===editingId)||{};
  let x={
+  ...old,
   id:editingId||Date.now(),
   name:name,
   date:date,
@@ -240,11 +254,13 @@ async function add(){
   sellerPhone:$('sellerPhone').value.trim(),
   claimStatus:$('claimStatus').value,
   notes:$('notes').value,
+  experience:$('experience').value,
+  productRating:selectedProductRating,
+  sellerRating:selectedSellerRating,
   image:image||null
  };
 
  let oldData=data.slice();
-
  if(editingId){
   if(window.AndroidApp)AndroidApp.cancelReminder(String(editingId));
   data=data.map(item=>item.id===editingId?x:item);
@@ -252,9 +268,8 @@ async function add(){
   data.unshift(x);
  }
 
- try{
-  save();
- }catch(e){
+ try{save();}
+ catch(e){
   data=oldData;
   alert('مساحة التخزين ممتلئة. جرّب صورة أصغر أو احذف بعض الصور.');
   return;
@@ -263,12 +278,14 @@ async function add(){
  scheduleItem(x);
  editingId=null;
  editingImage=null;
+ selectedProductRating=0;
+ selectedSellerRating=0;
  $('saveBtn').textContent='حفظ المنتج';
-
- ['name','date','months','price','sellerPhone','notes','receipt'].forEach(id=>$(id).value='');
+ ['name','date','months','price','sellerPhone','notes','experience','receipt'].forEach(id=>$(id).value='');
  $('claimStatus').value='لم أتواصل مع البائع';
  $('imageInfo').textContent='يمكنك اختيار صورة من هاتفك.';
-
+ showRating('productRating',0);
+ showRating('sellerRating',0);
  render();
  alert('تم حفظ المنتج بنجاح');
 }
@@ -276,7 +293,6 @@ async function add(){
 function edit(id){
  let x=data.find(item=>item.id===id);
  if(!x)return;
-
  editingId=id;
  editingImage=x.image||null;
  $('name').value=x.name;
@@ -286,6 +302,11 @@ function edit(id){
  $('sellerPhone').value=x.sellerPhone||'';
  $('claimStatus').value=x.claimStatus||'لم أتواصل مع البائع';
  $('notes').value=x.notes||'';
+ $('experience').value=x.experience||'';
+ selectedProductRating=Number(x.productRating)||0;
+ selectedSellerRating=Number(x.sellerRating)||0;
+ showRating('productRating',selectedProductRating);
+ showRating('sellerRating',selectedSellerRating);
  $('receipt').value='';
  $('imageInfo').textContent=editingImage?'توجد صورة محفوظة. اختر صورة جديدة لاستبدالها.':'لا توجد صورة محفوظة.';
  $('saveBtn').textContent='حفظ التعديلات';
@@ -296,39 +317,29 @@ function del(id){
  if(!confirm('هل تريد حذف المنتج؟'))return;
  if(window.AndroidApp)AndroidApp.cancelReminder(String(id));
  data=data.filter(x=>x.id!==id);
- save();
- render();
+ save();render();
 }
 
 function contactSeller(id,method){
  let x=data.find(item=>item.id===id);
  if(!x||!x.sellerPhone){
-  alert('أضف رقم هاتف البائع أولاً من تعديل المنتج.');
-  return;
+  alert('أضف رقم هاتف البائع أولاً من تعديل المنتج.');return;
  }
-
  let phone=x.sellerPhone.replace(/[^\d+]/g,'');
  if(phone.startsWith('+'))phone=phone.substring(1);
  if(phone.startsWith('00'))phone=phone.substring(2);
  if(phone.startsWith('0'))phone='20'+phone.substring(1);
-
  if(phone.length<10){
-  alert('رقم الهاتف غير صحيح. راجع الرقم من تعديل المنتج.');
-  return;
+  alert('رقم الهاتف غير صحيح. راجع الرقم من تعديل المنتج.');return;
  }
-
- if(method==='call'){
-  window.location.href='tel:+'+phone;
- }else{
-  window.location.href='https://wa.me/'+phone;
- }
+ if(method==='call')window.location.href='tel:+'+phone;
+ else window.location.href='https://wa.me/'+phone;
 }
 
 function makeClaimLetter(x){
  let end=endDate(x.date,x.months);
  let endText=end.toLocaleDateString('ar-EG');
-
- return `السادة / ${x.sellerPhone ? 'البائع صاحب رقم '+x.sellerPhone : 'خدمة العملاء'} المحترمين
+ return `السادة / ${x.sellerPhone?'البائع صاحب رقم '+x.sellerPhone:'خدمة العملاء'} المحترمين
 
 الموضوع: مطالبة بتنفيذ ضمان منتج
 
@@ -346,7 +357,7 @@ function makeClaimLetter(x){
 
 أرجو الرد على طلبي وتوضيح الإجراءات المطلوبة في أقرب وقت ممكن.
 
-${x.notes ? 'ملاحظات إضافية: '+x.notes+'\n\n' : ''}
+${x.notes?'ملاحظات إضافية: '+x.notes+'\n\n':''}
 وتفضلوا بقبول فائق الاحترام.
 
 مقدم الطلب: ....................
@@ -357,59 +368,40 @@ ${x.notes ? 'ملاحظات إضافية: '+x.notes+'\n\n' : ''}
 function copyClaimLetter(id){
  let x=data.find(item=>item.id===id);
  if(!x)return;
-
- let letter=makeClaimLetter(x);
  let area=document.createElement('textarea');
- area.value=letter;
+ area.value=makeClaimLetter(x);
  area.style.position='fixed';
  area.style.opacity='0';
  document.body.appendChild(area);
  area.select();
-
  try{
   let copied=document.execCommand('copy');
-  if(copied){
-   alert('تم نسخ خطاب المطالبة. يمكنك لصقه وإرساله أو طباعته.');
-  }else{
-   alert('تعذر النسخ تلقائيًا. حاول مرة أخرى.');
-  }
- }catch(e){
-  alert('تعذر نسخ الخطاب.');
- }
-
+  alert(copied?'تم نسخ خطاب المطالبة. يمكنك لصقه وإرساله أو طباعته.':'تعذر النسخ تلقائيًا. حاول مرة أخرى.');
+ }catch(e){alert('تعذر نسخ الخطاب.');}
  area.remove();
 }
 
 function sendClaimLetter(id){
  let x=data.find(item=>item.id===id);
  if(!x)return;
-
  if(!x.sellerPhone){
-  alert('أضف رقم هاتف البائع أولاً من تعديل المنتج.');
-  return;
+  alert('أضف رقم هاتف البائع أولاً من تعديل المنتج.');return;
  }
-
  let phone=x.sellerPhone.replace(/[^\d+]/g,'');
  if(phone.startsWith('+'))phone=phone.substring(1);
  if(phone.startsWith('00'))phone=phone.substring(2);
  if(phone.startsWith('0'))phone='20'+phone.substring(1);
-
  if(phone.length<10){
-  alert('رقم هاتف البائع غير صحيح. راجع الرقم من تعديل المنتج.');
-  return;
+  alert('رقم هاتف البائع غير صحيح. راجع الرقم من تعديل المنتج.');return;
  }
-
- let message=encodeURIComponent(makeClaimLetter(x));
- window.location.href='https://wa.me/'+phone+'?text='+message;
+ window.location.href='https://wa.me/'+phone+'?text='+encodeURIComponent(makeClaimLetter(x));
 }
 
 function exportBackup(){
  try{
   $('backupData').value=JSON.stringify(data,null,2);
   alert('تم إنشاء النسخة الاحتياطية. اضغط نسخ البيانات واحتفظ بها.');
- }catch(e){
-  alert('تعذر إنشاء النسخة الاحتياطية.');
- }
+ }catch(e){alert('تعذر إنشاء النسخة الاحتياطية.');}
 }
 
 function copyBackup(){
@@ -419,51 +411,38 @@ function copyBackup(){
  try{
   let copied=document.execCommand('copy');
   alert(copied?'تم نسخ البيانات. احتفظ بها في مكان آمن.':'حدد النص وانسخه يدويًا.');
- }catch(e){
-  alert('حدد النص وانسخه يدويًا.');
- }
+ }catch(e){alert('حدد النص وانسخه يدويًا.');}
 }
 
 function importBackup(){
  try{
   let backup=JSON.parse($('backupData').value);
   if(!Array.isArray(backup))throw new Error();
-
   if(!backup.every(x=>x&&x.id!==undefined&&typeof x.name==='string'&&typeof x.date==='string'&&x.months!==undefined))throw new Error();
-
   if(!confirm('سيتم استبدال المشتريات الحالية بالنسخة الاحتياطية. هل تريد المتابعة؟'))return;
-
   let oldData=data.slice();
-  if(window.AndroidApp){
-   oldData.forEach(x=>AndroidApp.cancelReminder(String(x.id)));
-  }
-
+  if(window.AndroidApp)oldData.forEach(x=>AndroidApp.cancelReminder(String(x.id)));
   data=backup;
-
-  try{
-   save();
-  }catch(e){
-   data=oldData;
-   save();
-   alert('النسخة أكبر من مساحة التخزين المتاحة.');
-   return;
+  try{save();}
+  catch(e){
+   data=oldData;save();
+   alert('النسخة أكبر من مساحة التخزين المتاحة.');return;
   }
-
   data.forEach(scheduleItem);
   render();
   alert('تمت استعادة المشتريات بنجاح.');
- }catch(e){
-  alert('النسخة غير صحيحة. تأكد من النص المنسوخ.');
- }
+ }catch(e){alert('النسخة غير صحيحة. تأكد من النص المنسوخ.');}
+}
+
+function stars(value){
+ value=Number(value)||0;
+ return value?'★'.repeat(value)+'☆'.repeat(5-value):'لم يتم التقييم';
 }
 
 function render(){
  let search=$('search').value.trim().toLowerCase();
  let filter=$('statusFilter').value;
- let active=0;
- let upcoming=[];
- let totalSpent=0;
-
+ let active=0,upcoming=[],totalSpent=0;
  $('total').textContent=data.length;
  $('items').innerHTML='';
 
@@ -476,41 +455,44 @@ function render(){
 
  sortedData.forEach(x=>{
   if(!x||!x.name||!x.date)return;
-
   let end=endDate(x.date,x.months);
   let days=getDays(x);
-
   if(days>=0)active++;
   totalSpent+=Math.max(0,Number(x.price)||0);
-
   if(days<=30)upcoming.push({item:x,days:days});
-
   if(!x.name.toLowerCase().includes(search))return;
-
   let category=days<0?'expired':days<=30?'near':'active';
   if(filter!=='all'&&filter!==category)return;
 
   let status=days<0?'انتهى الضمان':days<=30?'الضمان يقترب من الانتهاء':'الضمان ساري';
   let cls=days<0?'expired':days<=30?'warning':'status';
-
   let div=document.createElement('div');
   div.className='item';
 
   let h=document.createElement('h3');
   h.textContent='📦 '+x.name;
-
   let p=document.createElement('p');
-  p.textContent='تاريخ الشراء: '+x.date+
-  '\nانتهاء الضمان: '+end.toLocaleDateString('ar-EG');
-
+  p.textContent='تاريخ الشراء: '+x.date+'\nانتهاء الضمان: '+end.toLocaleDateString('ar-EG');
   let s=document.createElement('p');
   s.className=cls;
   s.textContent=status+(days>=0?' — متبقي '+days+' يوم':'');
-
   let extra=document.createElement('p');
   extra.textContent=(x.price?'السعر: '+x.price+' جنيه | ':'')+(x.notes||'');
-
   div.append(h,p,s,extra);
+
+  let ratings=document.createElement('div');
+  ratings.className='experience';
+  let productRate=document.createElement('p');
+  productRate.innerHTML='⭐ تقييم المنتج: <span class="ratingView">'+stars(x.productRating)+'</span>';
+  let sellerRate=document.createElement('p');
+  sellerRate.innerHTML='🏪 تقييم البائع: <span class="ratingView">'+stars(x.sellerRating)+'</span>';
+  ratings.append(productRate,sellerRate);
+  if(x.experience){
+   let exp=document.createElement('p');
+   exp.textContent='📝 تجربتك: '+x.experience;
+   ratings.appendChild(exp);
+  }
+  div.appendChild(ratings);
 
   if(x.image){
    let img=document.createElement('img');
@@ -521,30 +503,24 @@ function render(){
 
   let claim=document.createElement('div');
   claim.className='claim';
-
   let claimTitle=document.createElement('strong');
   claimTitle.textContent='🛡️ مطالبة الضمان';
-
   let claimInfo=document.createElement('p');
   claimInfo.textContent='حالة المطالبة: '+(x.claimStatus||'لم أتواصل مع البائع');
-
   claim.append(claimTitle,claimInfo);
 
   if(x.sellerPhone){
    let phone=document.createElement('p');
    phone.textContent='رقم البائع: '+x.sellerPhone;
    claim.appendChild(phone);
-
    let call=document.createElement('button');
    call.className='contact';
    call.textContent='📞 اتصال بالبائع';
    call.onclick=()=>contactSeller(x.id,'call');
-
    let wa=document.createElement('button');
    wa.className='whatsapp';
    wa.textContent='واتساب البائع';
    wa.onclick=()=>contactSeller(x.id,'whatsapp');
-
    claim.append(call,wa);
   }else{
    let missing=document.createElement('p');
@@ -569,27 +545,22 @@ function render(){
   send.textContent='إرسال الخطاب عبر واتساب';
   send.onclick=()=>sendClaimLetter(x.id);
   claim.appendChild(send);
-
   div.appendChild(claim);
 
   let e=document.createElement('button');
   e.className='edit';
-  e.textContent='تعديل المنتج وبيانات المطالبة';
+  e.textContent='تعديل المنتج وبيانات المطالبة والتقييم';
   e.onclick=()=>edit(x.id);
-
   let b=document.createElement('button');
   b.className='delete';
   b.textContent='حذف المنتج';
   b.onclick=()=>del(x.id);
-
   div.append(e,b);
   $('items').appendChild(div);
  });
 
  $('active').textContent=active;
- $('totalSpent').textContent=
-  new Intl.NumberFormat('ar-EG').format(totalSpent)+' جنيه';
-
+ $('totalSpent').textContent=new Intl.NumberFormat('ar-EG').format(totalSpent)+' جنيه';
  upcoming.sort((a,b)=>a.days-b.days);
  $('upcoming').innerHTML='';
 
@@ -597,29 +568,9 @@ function render(){
   let x=entry.item;
   let box=document.createElement('div');
   box.className='upcomingItem'+(entry.days<0?' expiredBox':'');
-
   let name=document.createElement('strong');
   name.textContent='📦 '+x.name;
-
   let info=document.createElement('small');
-  info.textContent=entry.days<0
-   ?'انتهى الضمان بالفعل'
-   :'متبقي '+entry.days+' يوم على انتهاء الضمان';
-
+  info.textContent=entry.days<0?'انتهى الضمان بالفعل':'متبقي '+entry.days+' يوم على انتهاء الضمان';
   box.append(name,info);
-  $('upcoming').appendChild(box);
- });
-
- if(!upcoming.length){
-  $('upcoming').innerHTML='<div class="empty">ممتاز! لا توجد ضمانات قريبة من الانتهاء.</div>';
- }
-
- if(!$('items').children.length){
-  $('items').innerHTML='<div class="empty">لا توجد منتجات تطابق البحث أو الفلتر.</div>';
- }
-}
-
-render();
-</script>
-</body>
-</html>
+  $('upcoming').appendChild(
