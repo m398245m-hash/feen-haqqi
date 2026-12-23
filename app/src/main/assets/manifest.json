@@ -1,0 +1,11 @@
+{
+  "name": "فين حقي؟",
+  "short_name": "فين حقي",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#1764db",
+  "lang": "ar",
+  "dir": "rtl"
+}
