@@ -525,7 +525,22 @@ async function shareApp(){
    prompt('انسخ رابط التطبيق وشاركه:',shareData.url);
   }
  }
-  }render();
+  }window.addEventListener('beforeinstallprompt', function(e){
+ e.preventDefault();
+ window.deferredPrompt = e;
+ const btn = document.getElementById('installAppBtn');
+ if(btn) btn.style.display = 'block';
+});
+
+async function installApp(){
+ if(!window.deferredPrompt){
+  alert('افتح الموقع من Chrome ثم اختر إضافة إلى الشاشة الرئيسية من القائمة.');
+  return;
+ }
+ window.deferredPrompt.prompt();
+ await window.deferredPrompt.userChoice;
+ window.deferredPrompt = null;
+}render();
 initCloud();
 </script>
 </body>
