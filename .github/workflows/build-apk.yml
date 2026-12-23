@@ -1,5 +1,5 @@
 
-name: Build APK
+name: Build APK and AAB
 
 on:
   workflow_dispatch:
@@ -11,7 +11,8 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Download project
+        uses: actions/checkout@v4
 
       - name: Extract project
         run: |
@@ -24,19 +25,25 @@ jobs:
           git checkout -- app/src/main/java/com/feenhaqqi/app/ReminderReceiver.java
           git checkout -- app/src/main/assets/index.html
 
-      - uses: actions/setup-java@v4
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
-      - name: Build APK
-        run: gradle assembleDebug
+      - name: Build APK and AAB
+        run: gradle assembleDebug bundleRelease
 
-      - uses: actions/upload-artifact@v4
+      - name: Save build files
+        uses: actions/upload-artifact@v4
         with:
-          name: feen-haqqi-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: feen-haqqi-release-files
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
