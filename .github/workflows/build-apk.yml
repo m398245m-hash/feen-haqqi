@@ -1,5 +1,5 @@
 
-name: Build APK and AAB
+name: Build Signed APK and AAB
 
 on:
   workflow_dispatch:
@@ -9,6 +9,11 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
+    env:
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
 
     steps:
       - name: Download project
@@ -25,6 +30,47 @@ jobs:
           git checkout -- app/src/main/java/com/feenhaqqi/app/ReminderReceiver.java
           git checkout -- app/src/main/assets/index.html
 
+      - name: Prepare signing key
+        run: |
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > app/upload-key.jks
+          test -s app/upload-key.jks
+
+      - name: Configure release signing
+        run: |
+          cat > app/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application'
+          }
+
+          android {
+              namespace 'com.feenhaqqi.app'
+              compileSdk 35
+
+              defaultConfig {
+                  applicationId 'com.feenhaqqi.app'
+                  minSdk 23
+                  targetSdk 35
+                  versionCode 1
+                  versionName '1.0'
+              }
+
+              signingConfigs {
+                  release {
+                      storeFile file("upload-key.jks")
+                      storePassword System.getenv("KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("KEY_ALIAS")
+                      keyPassword System.getenv("KEYSTORE_PASSWORD")
+                  }
+              }
+
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                  }
+              }
+          }
+          EOF
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
@@ -36,13 +82,13 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Build APK and AAB
+      - name: Build APK and signed AAB
         run: gradle assembleDebug bundleRelease
 
       - name: Save build files
         uses: actions/upload-artifact@v4
         with:
-          name: feen-haqqi-release-files
+          name: feen-haqqi-signed-release
           path: |
             app/build/outputs/apk/debug/app-debug.apk
             app/build/outputs/bundle/release/*.aab
