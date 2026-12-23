@@ -17,13 +17,21 @@ concurrency:
 
 jobs:
   deploy:
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Prepare website files
+        run: |
+          mkdir -p site
+          cp -R app/src/main/assets/. site/
+          test -f site/index.html
+          ls -la site
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -31,7 +39,7 @@ jobs:
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
-          path: app/src/main/assets
+          path: site
 
       - name: Deploy website
         id: deployment
