@@ -542,6 +542,11 @@ async function installApp(){
  window.deferredPrompt.prompt();
  await window.deferredPrompt.userChoice;
  window.deferredPrompt = null;
+}if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .catch(error => console.log('SW error:', error));
+  });
 }render();
 initCloud();
 </script>
