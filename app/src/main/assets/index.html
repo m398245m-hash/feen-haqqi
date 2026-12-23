@@ -57,6 +57,9 @@ button:active{opacity:.8}
 <header>
 <h1>فين حقي؟</h1>
 <p>كل مشترياتك وضماناتها في مكان واحد</p>
+<button onclick="shareApp()" style="background:white;color:#1764db;margin-top:12px">
+📤 مشاركة التطبيق مع أصحابك
+</button>
 </header>
 
 <main>
@@ -503,7 +506,25 @@ function render(){
   });
  }
 }
-render();
+async function shareApp(){
+ const shareData={
+  title:'فين حقي؟',
+  text:'تابع مشترياتك وضماناتها واحفظ حقوقك مع تطبيق فين حقي.',
+  url:'https://m398245m-hash.github.io/feen-haqqi/'
+ };
+ try{
+  if(navigator.share){
+   await navigator.share(shareData);
+  }else{
+   await navigator.clipboard.writeText(shareData.url);
+   alert('تم نسخ رابط التطبيق. شاركه مع أصحابك.');
+  }
+ }catch(e){
+  if(e.name!=='AbortError'){
+   prompt('انسخ رابط التطبيق وشاركه:',shareData.url);
+  }
+ }
+  }render();
 initCloud();
 </script>
 </body>
