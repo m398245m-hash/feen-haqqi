@@ -1,26 +1,43 @@
-
 package com.feenhaqqi.app;
 
 import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
-import android.webkit.WebChromeClient;
-import android.webkit.ValueCallback;
-import android.webkit.WebChromeClient.FileChooserParams;
+import android.widget.LinearLayout;
+import android.app.AlarmManager;
+import android.app.PendingIntent;
 import android.content.Context;
+
+import com.google.android.libraries.ads.mobile.sdk.MobileAds;
+import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig;
+import com.google.android.libraries.ads.mobile.sdk.banner.AdView;
+import com.google.android.libraries.ads.mobile.sdk.banner.AdSize;
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAd;
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdRequest;
+import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback;
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
 
     private WebView web;
-    private ValueCallback<Uri[]> fileCallback;
-    private static final int FILE_REQUEST = 2001;
+    private AdView adView;
+    private LinearLayout mainLayout;
+
+    private static final String APP_ID =
+        "ca-app-pub-3798949649222954~9741676801";
+
+    // معرف إعلان تجريبي من Google للاختبار فقط
+    private static final String TEST_BANNER_ID =
+        "ca-app-pub-3940256099942544/9214589741";
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -33,8 +50,13 @@ public class MainActivity extends Activity {
             != PackageManager.PERMISSION_GRANTED) {
 
             requestPermissions(
-                new String[]{Manifest.permission.POST_NOTIFICATIONS}, 101);
+                new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                101
+            );
         }
+
+        mainLayout = new LinearLayout(this);
+        mainLayout.setOrientation(LinearLayout.VERTICAL);
 
         web = new WebView(this);
 
@@ -42,81 +64,91 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
 
-        web.addJavascriptInterface(new AppBridge(this), "AndroidApp");
+        web.addJavascriptInterface(
+            new AppBridge(this),
+            "AndroidApp"
+        );
 
-        web.setWebChromeClient(new WebChromeClient() {
+        mainLayout.addView(
+            web,
+            new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                0,
+                1
+            )
+        );
 
-            @Override
-            public boolean onShowFileChooser(
-                WebView view,
-                ValueCallback<Uri[]> callback,
-                FileChooserParams params) {
+        setContentView(mainLayout);
 
-                if (fileCallback != null) {
-                    fileCallback.onReceiveValue(null);
-                }
-
-                fileCallback = callback;
-
-                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-                intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("image/*");
-
-                try {
-                    startActivityForResult(
-                        Intent.createChooser(intent, "اختر صورة الفاتورة"),
-                        FILE_REQUEST
-                    );
-                    return true;
-
-                } catch (Exception e) {
-                    fileCallback = null;
-                    return false;
-                }
-            }
-        });
-
-        setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
+
+        // تهيئة مكتبة الإعلانات في خيط خلفي
+        new Thread(() -> {
+            MobileAds.initialize(
+                this,
+                new InitializationConfig.Builder(APP_ID).build(),
+                initializationStatus ->
+                    runOnUiThread(this::loadBanner)
+            );
+        }).start();
     }
 
-    @Override
-    protected void onActivityResult(
-        int requestCode, int resultCode, Intent data) {
+    private void loadBanner() {
+        if (isFinishing()) return;
 
-        super.onActivityResult(requestCode, resultCode, data);
+        adView = new AdView(this);
 
-        if (requestCode == FILE_REQUEST) {
+        int width = (int) (
+            getResources().getDisplayMetrics().widthPixels /
+            getResources().getDisplayMetrics().density
+        );
 
-            if (fileCallback == null) return;
+        AdSize adSize =
+            AdSize.getLargeAnchoredAdaptiveBannerAdSize(this, width);
 
-            Uri[] results = null;
+        BannerAdRequest request =
+            new BannerAdRequest.Builder(TEST_BANNER_ID, adSize).build();
 
-            if (resultCode == Activity.RESULT_OK && data != null) {
-                Uri uri = data.getData();
+        mainLayout.addView(
+            adView,
+            new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        );
 
-                if (uri != null) {
-                    results = new Uri[]{uri};
+        adView.loadAd(
+            request,
+            new AdLoadCallback<BannerAd>() {
+                @Override
+                public void onAdLoaded(BannerAd bannerAd) {
+                    // تم تحميل الإعلان
+                }
+
+                @Override
+                public void onAdFailedToLoad(LoadAdError error) {
+                    // فشل تحميل الإعلان
                 }
             }
-
-            fileCallback.onReceiveValue(results);
-            fileCallback = null;
-        }
+        );
     }
 
     @Override
     protected void onDestroy() {
-        if (fileCallback != null) {
-            fileCallback.onReceiveValue(null);
-            fileCallback = null;
+        if (adView != null) {
+            adView.destroy();
+            adView = null;
+        }
+
+        if (web != null) {
+            web.destroy();
+            web = null;
         }
 
         super.onDestroy();
     }
 
     public class AppBridge {
-
         private final Context context;
 
         AppBridge(Context c) {
@@ -124,19 +156,24 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void testNotification() {
-            ReminderReceiver.showTestNotification(context);
-        }
-
-        @JavascriptInterface
         public void scheduleReminder(
-            String id, String name, long expiryMillis) {
+            String id,
+            String name,
+            long expiryMillis
+        ) {
+            schedule(
+                id,
+                name,
+                expiryMillis - 30L * 24 * 60 * 60 * 1000,
+                30
+            );
 
-            schedule(id, name,
-                expiryMillis - 30L * 24 * 60 * 60 * 1000, 30);
-
-            schedule(id, name,
-                expiryMillis - 7L * 24 * 60 * 60 * 1000, 7);
+            schedule(
+                id,
+                name,
+                expiryMillis - 7L * 24 * 60 * 60 * 1000,
+                7
+            );
         }
 
         @JavascriptInterface
@@ -146,64 +183,69 @@ public class MainActivity extends Activity {
         }
 
         private void schedule(
-            String id, String name, long when, int days) {
-
+            String id,
+            String name,
+            long when,
+            int daysBefore
+        ) {
             if (when <= System.currentTimeMillis()) return;
 
-            Intent intent = new Intent(context, ReminderReceiver.class);
+            Intent intent =
+                new Intent(context, ReminderReceiver.class);
+
             intent.putExtra("name", name);
-            intent.putExtra("days", days);
+            intent.putExtra("days", daysBefore);
             intent.putExtra("id", id);
 
-            int code = (id + "-" + days).hashCode() & 0x7fffffff;
+            int requestCode =
+                (id + "-" + daysBefore).hashCode() & 0x7fffffff;
 
-            android.app.PendingIntent pi =
-                android.app.PendingIntent.getBroadcast(
-                    context,
-                    code,
-                    intent,
-                    android.app.PendingIntent.FLAG_UPDATE_CURRENT |
-                    (Build.VERSION.SDK_INT >= 23 ?
-                    android.app.PendingIntent.FLAG_IMMUTABLE : 0)
+            PendingIntent pi = PendingIntent.getBroadcast(
+                context,
+                requestCode,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT |
+                (Build.VERSION.SDK_INT >= 23
+                    ? PendingIntent.FLAG_IMMUTABLE : 0)
+            );
+
+            AlarmManager am =
+                (AlarmManager) context.getSystemService(
+                    Context.ALARM_SERVICE
                 );
-
-            android.app.AlarmManager am =
-                (android.app.AlarmManager)
-                context.getSystemService(Context.ALARM_SERVICE);
 
             if (am != null) {
                 am.setAndAllowWhileIdle(
-                    android.app.AlarmManager.RTC_WAKEUP,
+                    AlarmManager.RTC_WAKEUP,
                     when,
                     pi
                 );
             }
         }
 
-        private void cancel(String id, int days) {
+        private void cancel(String id, int daysBefore) {
+            Intent intent =
+                new Intent(context, ReminderReceiver.class);
 
-            Intent intent = new Intent(context, ReminderReceiver.class);
+            int requestCode =
+                (id + "-" + daysBefore).hashCode() & 0x7fffffff;
 
-            int code = (id + "-" + days).hashCode() & 0x7fffffff;
-
-            android.app.PendingIntent pi =
-                android.app.PendingIntent.getBroadcast(
-                    context,
-                    code,
-                    intent,
-                    android.app.PendingIntent.FLAG_NO_CREATE |
-                    (Build.VERSION.SDK_INT >= 23 ?
-                    android.app.PendingIntent.FLAG_IMMUTABLE : 0)
-                );
+            PendingIntent pi = PendingIntent.getBroadcast(
+                context,
+                requestCode,
+                intent,
+                PendingIntent.FLAG_NO_CREATE |
+                (Build.VERSION.SDK_INT >= 23
+                    ? PendingIntent.FLAG_IMMUTABLE : 0)
+            );
 
             if (pi != null) {
-
-                android.app.AlarmManager am =
-                    (android.app.AlarmManager)
-                    context.getSystemService(Context.ALARM_SERVICE);
+                AlarmManager am =
+                    (AlarmManager) context.getSystemService(
+                        Context.ALARM_SERVICE
+                    );
 
                 if (am != null) am.cancel(pi);
-
                 pi.cancel();
             }
         }
