@@ -551,6 +551,134 @@ async function installApp(){
   });
 }render();
 initCloud();
+
+// مزامنة المشتريات مع حساب Google
+async function syncCloudItems(){
+  if(!cloudUser || cloudUser.isAnonymous || !cloudDb) return;
+
+  const col=cloudDb.collection('users')
+    .doc(cloudUser.uid).collection('items');
+
+  const snap=await col.get();
+  const merged=new Map();
+
+  snap.forEach(doc=>{
+    merged.set(String(doc.id),{...doc.data()});
+  });
+
+  data.forEach(item=>{
+    const key=String(item.id);
+    merged.set(key,{...merged.get(key),...item});
+  });
+
+  data=Array.from(merged.values());
+  localStorage.setItem('feen_items',JSON.stringify(data));
+
+  await uploadLocalItems();
+  $('accountStatus').textContent='تم ربط الحساب ومزامنة مشترياتك.';
+}
+
+async function uploadLocalItems(){
+  if(!cloudUser || cloudUser.isAnonymous || !cloudDb) return;
+
+  const col=cloudDb.collection('users')
+    .doc(cloudUser.uid).collection('items');
+
+  for(const item of data){
+    const cloudItem={...item};
+    delete cloudItem.image;
+    await col.doc(String(item.id)).set(cloudItem);
+  }
+}
+
+async function loginWithGoogle(){
+  try{
+    const provider=new firebase.auth.GoogleAuthProvider();
+    const user=cloudAuth.currentUser;
+
+    if(!user){
+      alert('انتظر اتصال Firebase ثم حاول مرة أخرى.');
+      return;
+    }
+
+    if(!user.isAnonymous){
+      await syncCloudItems();
+      return;
+    }
+
+    await user.linkWithRedirect(provider);
+  }catch(e){
+    alert('تعذر ربط الحساب: '+e.message);
+  }
+}
+
+async function logoutGoogle(){
+  try{
+    await cloudAuth.signOut();
+    cloudUser=await cloudAuth.signInAnonymously();
+    $('accountStatus').textContent='تم تسجيل الخروج.';
+  }catch(e){
+    alert('تعذر تسجيل الخروج: '+e.message);
+  }
+}
+
+// تهيئة Firebase مع الحفاظ على الحساب الحالي
+async function initCloud(){
+  try{
+    if(!window.firebase) return;
+
+    if(!firebase.apps.length)
+      firebase.initializeApp(firebaseConfig);
+
+    cloudAuth=firebase.auth();
+    cloudDb=firebase.firestore();
+
+    if(!cloudAuth.currentUser)
+      await cloudAuth.signInAnonymously();
+
+    cloudUser=cloudAuth.currentUser;
+    cloudReady=!!cloudUser;
+
+    setCloudStatus('التقييمات العامة متصلة.');
+
+    if(cloudUser && !cloudUser.isAnonymous)
+      await syncCloudItems();
+
+    render();
+  }catch(e){
+    cloudReady=false;
+    setCloudStatus('تعذر الاتصال بـ Firebase.');
+    console.error(e);
+  }
+}
+
+// حفظ محلي ثم رفع المشتريات
+function save(){
+  localStorage.setItem('feen_items',JSON.stringify(data));
+  uploadLocalItems().catch(e=>{
+    console.error(e);
+    $('accountStatus').textContent='تعذر رفع المشتريات حاليًا.';
+  });
+}
+
+// حذف المنتج من الجهاز والسحابة
+function del(id){
+  if(!confirm('هل تريد حذف المنتج؟')) return;
+
+  if(window.AndroidApp)
+    AndroidApp.cancelReminder(String(id));
+
+  data=data.filter(x=>x.id!==id);
+  localStorage.setItem('feen_items',JSON.stringify(data));
+
+  if(cloudUser && !cloudUser.isAnonymous && cloudDb){
+    cloudDb.collection('users').doc(cloudUser.uid)
+      .collection('items').doc(String(id)).delete()
+      .catch(e=>console.error(e));
+  }
+
+  render();
+}
 </script>
 </body>
 </html>
