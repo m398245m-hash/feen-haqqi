@@ -636,7 +636,7 @@ async function initCloud(){
       firebase.initializeApp(firebaseConfig);
 
     cloudAuth=firebase.auth();
-    cloudDb=firebase.firestore();
+    await cloudAuth.getRedirectResult();cloudDb=firebase.firestore();
 
     if(!cloudAuth.currentUser)
       await cloudAuth.signInAnonymously();
