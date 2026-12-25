@@ -665,7 +665,17 @@ function save(){
     $('accountStatus').textContent='تعذر رفع المشتريات حاليًا.';
   });
 }
+cloudAuth.onAuthStateChanged(user=>{
+  cloudUser=user;
+  const logged=!!user && !user.isAnonymous;
+  const status=document.getElementById('accountStatus');
+  const login=document.getElementById('googleLoginBtn');
+  const logout=document.getElementById('googleLogoutBtn');
 
+  if(status) status.textContent=logged?'تم تسجيل الدخول بحساب Google.':'لم يتم تسجيل الدخول بعد.';
+  if(login) login.style.display=logged?'none':'block';
+  if(logout) logout.style.display=logged?'block':'none';
+});
 // حذف المنتج من الجهاز والسحابة
 function del(id){
   if(!confirm('هل تريد حذف المنتج؟')) return;
