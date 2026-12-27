@@ -1,3 +1,4 @@
+
 name: Build Signed APK and AAB
 
 on:
@@ -85,14 +86,14 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Build APK and signed AAB
-        run: gradle assembleDebug bundleRelease
+      - name: Build signed APK and AAB
+        run: gradle assembleRelease bundleRelease
 
       - name: Save build files
         uses: actions/upload-artifact@v4
         with:
           name: feen-haqqi-signed-release
           path: |
-            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/release/app-release.apk
             app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
