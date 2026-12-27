@@ -37,7 +37,7 @@ public class MainActivity extends Activity {
 
     // معرف إعلان تجريبي من Google للاختبار فقط
     private static final String TEST_BANNER_ID =
-        "ca-app-pub-3940256099942544/9214589741";
+        "ca-app-pub-3798949649222954/4699259805";
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
